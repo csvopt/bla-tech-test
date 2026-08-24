@@ -1,0 +1,20 @@
+@BallastLaneTechTest_Backend_HostAddress = http://localhost:5237
+@AccessToken = paste-token-here
+
+### Public endpoint
+GET {{BallastLaneTechTest_Backend_HostAddress}}/api/access/public
+Accept: application/json
+
+### User login
+POST {{BallastLaneTechTest_Backend_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo@taskmanager.local",
+  "password": "Demo123!"
+}
+
+### Get tasks
+GET {{BallastLaneTechTest_Backend_HostAddress}}/api/tasks
+Accept: application/json
+Authorization: Bearer {{AccessToken}}

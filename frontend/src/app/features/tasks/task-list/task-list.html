@@ -1,0 +1,99 @@
+<header class="app-header">
+  <a class="brand" href="/tasks"><span>&#10003;</span> Task Manager</a>
+  <button class="text-button" (click)="logout()">Log out</button>
+</header>
+
+<main class="page-shell">
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">My workspace</p>
+      <h1>Your tasks</h1>
+      <p>Keep track of what matters and what comes next.</p>
+    </div>
+    <button class="primary" (click)="openCreate()">+ New task</button>
+  </section>
+
+  @if (error() && !dialogOpen()) {
+    <p class="alert error" role="alert">
+      {{ error() }}
+      <button class="inline-button" (click)="load()">Try again</button>
+    </p>
+  }
+
+  @if (loading()) {
+    <div class="loading-state" role="status">
+      <span class="spinner"></span>
+      Loading your tasks...
+    </div>
+  } @else if (tasks().length === 0) {
+    <section class="empty-state">
+      <div class="empty-icon">&#10003;</div>
+      <h2>No tasks yet</h2>
+      <p>Create your first task and start making progress.</p>
+      <button class="primary" (click)="openCreate()">Create a task</button>
+    </section>
+  } @else {
+    <section class="task-grid" aria-label="Task list">
+      @for (task of tasks(); track task.id) {
+        <article class="task-card">
+          <div class="card-top">
+            <span class="status" [class]="'status ' + task.status.toLowerCase()">
+              {{ label(task.status) }}
+            </span>
+            <div class="card-actions">
+              <button aria-label="Edit task" (click)="openEdit(task)">Edit</button>
+              <button class="danger-text" aria-label="Delete task" (click)="askDelete(task)">
+                Delete
+              </button>
+            </div>
+          </div>
+          <h2>{{ task.title }}</h2>
+          <p class="description">{{ task.description || 'No description' }}</p>
+          <div class="due-date" [class.overdue]="isOverdue(task)">
+            @if (task.dueDate) {
+              Due {{ task.dueDate | date: 'mediumDate' }} at
+              {{ task.dueDate | date: 'shortTime' }}
+            } @else {
+              No due date
+            }
+          </div>
+        </article>
+      }
+    </section>
+  }
+</main>
+
+@if (dialogOpen()) {
+  <div class="dialog-backdrop" (click)="closeDialog()">
+    <section class="dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      @if (deleteTarget()) {
+        <h2>Delete task?</h2>
+        <p>&ldquo;{{ deleteTarget()!.title }}&rdquo; will be permanently removed.</p>
+        @if (error()) {
+          <p class="alert error" role="alert">{{ error() }}</p>
+        }
+        <div class="form-actions">
+          <button class="secondary" (click)="closeDialog()">Cancel</button>
+          <button class="danger" [disabled]="saving()" (click)="confirmDelete()">
+            {{ saving() ? 'Deleting...' : 'Delete task' }}
+          </button>
+        </div>
+      } @else {
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">{{ selectedTask() ? 'Edit task' : 'New task' }}</p>
+            <h2>{{ selectedTask() ? 'Update task' : 'Create a task' }}</h2>
+          </div>
+          <button class="close-button" aria-label="Close" (click)="closeDialog()">&times;</button>
+        </div>
+        <app-task-form
+          [task]="selectedTask()"
+          [saving]="saving()"
+          [error]="error()"
+          (saved)="save($event)"
+          (cancelled)="closeDialog()"
+        />
+      }
+    </section>
+  </div>
+}

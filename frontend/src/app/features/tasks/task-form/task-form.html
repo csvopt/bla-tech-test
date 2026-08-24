@@ -1,0 +1,34 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label for="task-title">Title</label>
+  <input id="task-title" formControlName="title" maxlength="200" />
+  @if (form.controls.title.invalid && form.controls.title.touched) {
+    <small class="field-error">A title is required.</small>
+  }
+
+  <label for="task-description">Description <span class="optional">Optional</span></label>
+  <textarea id="task-description" formControlName="description" maxlength="2000" rows="4"></textarea>
+
+  <div class="form-row">
+    <div>
+      <label for="task-status">Status</label>
+      <select id="task-status" formControlName="status">
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ label(status) }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label for="task-due-date">Due date <span class="optional">Optional</span></label>
+      <input id="task-due-date" type="datetime-local" formControlName="dueDate" />
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alert error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="form-actions">
+    <button type="button" class="secondary" (click)="cancelled.emit()">Cancel</button>
+    <button class="primary" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save task' }}</button>
+  </div>
+</form>
